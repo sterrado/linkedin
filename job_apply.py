@@ -1,6 +1,8 @@
 from selenium.webdriver.common.keys import Keys
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 import os
 import time
 
@@ -20,7 +22,6 @@ class Linkedin:
         self.driver.get("https://www.linkedin.com/login")
 
         # introduce email and password and hit enter
-        
 
         time.sleep(5)
 
@@ -43,7 +44,7 @@ class Linkedin:
 
         location = "Japan"  # "Worldwide"
 
-        keywords = ["Python Developer"]
+        keywords = ["Python"]
 
         for indexpag in range(len(keywords)):
 
@@ -51,7 +52,12 @@ class Linkedin:
 
                 'https://www.linkedin.com/jobs/search/' + easy_apply + '&keywords=' + keywords[indexpag] + "&" + location)
 
-            numofjobs = self.driver.find_element(by= By.XPATH, value='//small').text  # get number of results
+            # wait for a maximum of 10 seconds
+            wait = WebDriverWait(self.driver, 10)
+
+            numofjobs_element = wait.until(EC.presence_of_element_located(
+                (By.XPATH, "//div[contains(@class, 'jobs-search-results-list__subtitle')]/span")))
+            numofjobs = numofjobs_element.text
 
             space_ind = numofjobs.index(' ')
 
@@ -75,7 +81,8 @@ class Linkedin:
 
                 time.sleep(10)
 
-                links = self.driver.find_elements(by= By.XPATH, value='//div[@data-job-id]')  # needs to be scrolled down
+                links = self.driver.find_elements(
+                    by=By.XPATH, value='//div[@data-job-id]')  # needs to be scrolled down
 
                 IDs = []
 
@@ -103,26 +110,30 @@ class Linkedin:
                     time.sleep(5)
 
                     try:
-
-                        button = self.driver.find_elements(by= By.XPATH, value='//button[contains(@class, "jobs-apply")]/span[1]')
-
-                        # if button[0].text in "Easy Apply" :
-
-                        EasyApplyButton = button[0]
-
-                    except:
-
+                        buttons = self.driver.find_elements(by=By.XPATH, value='//button[contains(@class, "jobs-apply-button")]')
+                        print(f"Found {len(buttons)} buttons")
+                        
+                        EasyApplyButton = None
+                        for button in buttons:
+                            print(f"Button text: {button.text}")
+                            if "Easy Apply" in button.text:
+                                EasyApplyButton = button
+                                break
+                        
+                        if EasyApplyButton is None:
+                            print("Easy Apply button not found")
+                    except Exception as e:
+                        print(f"Error while finding Easy Apply button: {str(e)}")
                         EasyApplyButton = False
 
-                    button = EasyApplyButton
-
-                    if button is not False:
-
-                        string_easy = "* has Easy Apply Button"
-
-                        button.click()
-
-                        time.sleep(2)
+                    if EasyApplyButton:
+                        print("Clicking Easy Apply button")
+                        try:
+                            EasyApplyButton.click()
+                            time.sleep(2)
+                        except Exception as e:
+                            print(f"Error while clicking Easy Apply button: {str(e)}")
+                            continue
 
                         try:
 
