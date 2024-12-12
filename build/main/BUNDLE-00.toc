@@ -1,0 +1,4 @@
+([('LinkedIn Job Apply Bot',
+   '/Users/santiagoterrado/Dev/linkedin/linkedin_bot/dist/LinkedIn Job Apply '
+   'Bot',
+   'EXECUTABLE')],)
